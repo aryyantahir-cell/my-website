@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DPT Academics - Doctor of Physical Therapy Portal</title>
+    <style>
+        /* --- GLOBAL RESETS & VARIABLES --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        :root {
+            --primary: #1e3a8a;
+            --secondary: #2563eb;
+            --accent: #06b6d4;
+            --accent-glow: rgba(6, 182, 212, 0.4);
+            --dark: #0f172a;
+            --light: #f8fafc;
+            --white: #ffffff;
+            --transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        body {
+            background-color: var(--light);
+            color: var(--dark);
+            overflow-x: hidden;
+            display: flex;
+            position: relative;
+        }
+
+        /* --- ANIMATED DECORATIVE BACKGROUNDS --- */
+        body::before, body::after {
+            content: '';
+            position: fixed;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(6, 182, 212, 0.05) 0%, transparent 70%);
+            z-index: -1;
+            animation: floatBackground 20s infinite alternate ease-in-out;
+        }
+        body::before { top: 10%; left: 5%; }
+        body::after { bottom: 10%; left: 40%; animation-delay: -10s; }
+
+        @keyframes floatBackground {
+            0% { transform: translateY(0) scale(1); }
+            100% { transform: translateY(30px) scale(1.2); }
+        }
+
+        /* --- NAVIGATION SIDEBAR --- */
+        nav {
+            position: fixed;
+            right: 0;
+            top: 0;
+            width: 280px;
+            height: 100vh;
+            background: linear-gradient(135deg, #111827, #0f172a);
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            z-index: 1000;
+            box-shadow: -5px 0 30px rgba(0,0,0,0.25);
+            backdrop-filter: blur(10px);
+        }
+
+        .logo-area {
+            color: var(--white);
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            padding-bottom: 1.2rem;
+        }
+
+        .logo-area h2 {
+            font-size: 1.4rem;
+            letter-spacing: 1px;
+            background: linear-gradient(to right, #fff, #cbd5e1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-area span {
+            color: var(--accent);
+            font-size: 0.85rem;
+            display: block;
+            margin-top: 5px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            text-shadow: 0 0 10px rgba(6, 182, 212, 0.3);
+        }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+            margin: 1.2rem 0;
+        }
+
+        .nav-links li {
+            width: 100%;
+        }
+
+        .nav-links a {
+            color: rgba(255, 255, 255, 0.6);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            display: block;
+            padding: 0.7rem 1rem;
+            border-radius: 8px;
+            transition: var(--transition);
+            border-left: 0px solid var(--accent);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            position: relative;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--white);
+            background: rgba(255, 255, 255, 0.05);
+            border-left: 4px solid var(--accent);
+            padding-left: 1.3rem;
+            text-shadow: 0 0 8px rgba(255,255,255,0.5);
+        }
+
+        .nav-footer {
+            color: rgba(255,255,255,0.3);
+            font-size: 0.75rem;
+            text-align: center;
+            border-top: 1px solid rgba(255,255,255,0.08);
+            padding-top: 1rem;
+        }
+
+        /* --- MAIN CONTENT CONTAINER --- */
+        main {
+            margin-right: 280px;
+            width: calc(100% - 280px);
+            min-height: 100vh;
+        }
+
+        /* --- SECTION ARCHITECTURE & ANIMATIONS --- */
+        section {
+            padding: 6rem 5rem;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border-bottom: 1px solid #e2e8f0;
+            position: relative;
+            opacity: 0;
+            transform: translateY(40px) scale(0.98);
+            transition: transform 1s cubic-bezier(0.16, 1, 0.3, 1), opacity 1s ease;
+        }
+
+        section.visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        section:nth-child(even) {
+            background-color: var(--white);
+        }
+
+        /* Stagger incoming content blocks inside sections */
+        section .grid-2 > *, section .grid-3 > *, section .subtitle, section .section-title {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        section.visible .grid-2 > *, section.visible .grid-3 > *, section.visible .subtitle, section.visible .section-title {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Delays for cascading reveal effect */
+        section.visible .section-title { transition-delay: 0.1s; }
+        section.visible .subtitle { transition-delay: 0.2s; }
+        section.visible .grid-2 > :nth-child(1), section.visible .grid-3 > :nth-child(1) { transition-delay: 0.3s; }
+        section.visible .grid-2 > :nth-child(2), section.visible .grid-3 > :nth-child(2) { transition-delay: 0.45s; }
+        section.visible .grid-3 > :nth-child(3) { transition-delay: 0.6s; }
+
+        .section-title {
+            font-size: 2.6rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+            position: relative;
+            display: inline-block;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -6px;
+            width: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent), var(--secondary));
+            border-radius: 2px;
+            transition: width 1s cubic-bezier(0.16, 1, 0.3, 1) 0.4s;
+        }
+
+        section.visible .section-title::after {
+            width: 80px;
+        }
+
+        .subtitle {
+            font-size: 1.15rem;
+            color: #475569;
+            margin-bottom: 3.5rem;
+            max-width: 750px;
+            line-height: 1.6;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2.5rem;
+        }
+
+        /* --- CARDS & INTERACTIONS --- */
+        .card {
+            background: var(--white);
+            padding: 2.5rem 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.01);
+            transition: var(--transition);
+            border: 1px solid #e2e8f0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        section:nth-child(even) .card {
+            background: var(--light);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, transparent 80%, rgba(6, 182, 212, 0.08));
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(30, 58, 138, 0.06), 0 0 1px var(--accent);
+            border-color: rgba(6, 182, 212, 0.4);
+        }
+
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        .card h3 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+            font-size: 1.35rem;
+            transition: color 0.3s ease;
+        }
+
+        .card:hover h3 {
+            color: var(--secondary);
+        }
+
+        .card p, .content-text p {
+            color: #334155;
+            line-height: 1.75;
+            font-size: 0.98rem;
+        }
+
+        /* Premium image containers */
+        .img-container {
+            width: 100%;
+            height: 400px;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.04);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+
+        .img-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+            filter: saturate(0.95);
+        }
+
+        .img-container:hover img {
+            transform: scale(1.05);
+            filter: saturate(1.1);
+        }
+
+        /* --- HERO CUSTOMIZATIONS --- */
+        #home {
+            background: radial-gradient(circle at top left, rgba(6, 182, 212, 0.06), transparent 50%), var(--white);
+        }
+
+        .hero-badge {
+            background: rgba(6, 182, 212, 0.08);
+            color: #0891b2;
+            padding: 0.5rem 1.2rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(6, 182, 212, 0.15);
+            animation: pulseBadge 3s infinite alternate;
+        }
+
+        @keyframes pulseBadge {
+            0% { box-shadow: 0 0 0 0 rgba(6, 182, 212, 0.1); }
+            100% { box-shadow: 0 0 0 8px rgba(6, 182, 212, 0); }
+        }
+
+        .hero-title {
+            font-size: 3.6rem;
+            color: var(--primary);
+            line-height: 1.15;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, var(--primary) 30%, var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .cta-btn {
+            display: inline-block;
+            padding: 1rem 2.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--white);
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgba(37, 99, 235, 0.2);
+            transition: var(--transition);
+            margin-top: 1.5rem;
+            position: relative;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .cta-btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, var(--accent), var(--secondary));
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(6, 182, 212, 0.3);
+        }
+
+        .cta-btn:hover::before {
+            opacity: 1;
+        }
+
+        /* Timeline Minimal Adjustments */
+        .timeline {
+            position: relative;
+            max-width: 850px;
+            margin: 0 auto;
+        }
+
+        .timeline::after {
+            content: '';
+            position: absolute;
+            width: 2px;
+            background: linear-gradient(to bottom, var(--primary), var(--accent));
+            top: 0; bottom: 0; left: 50%;
+            margin-left: -1px;
+            opacity: 0.25;
+        }
+
+        .timeline-container {
+            padding: 15px 40px;
+            position: relative;
+            background-color: inherit;
+            width: 50%;
+        }
+
+        .timeline-container::after {
+            content: '';
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            right: -7px;
+            background-color: var(--white);
+            border: 3px solid var(--accent);
+            top: 30px;
+            border-radius: 50%;
+            z-index: 1;
+            transition: transform 0.3s ease;
+        }
+
+        .timeline-container:hover::after {
+            transform: scale(1.3);
+            background-color: var(--accent);
+        }
+
+        .left { left: 0; }
+        .right { left: 50%; }
+        .right::after { left: -7px; }
+
+        /* Inquiry Form UI Improvements */
+        .contact-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-group input, .form-group textarea, .form-group select {
+            padding: 1rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            outline: none;
+            transition: var(--transition);
+            background: var(--white);
+            font-size: 0.95rem;
+        }
+
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(6, 182, 212, 0.08);
+            transform: translateX(4px);
+        }
+
+        /* Responsive Breakpoints */
+        @media (max-width: 1150px) {
+            nav { width: 240px; }
+            main { margin-right: 240px; width: calc(100% - 240px); }
+            section { padding: 4rem 2.5rem; }
+            .hero-title { font-size: 2.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <main>
+        
+        <section id="home">
+            <div class="grid-2">
+                <div>
+                    <span class="hero-badge">Academic & Professional Catalog</span>
+                    <h1 class="hero-title">Doctor of Physical Therapy</h1>
+                    <p class="subtitle">Your absolute foundational guide to DPT admissions, comprehensive degree pathways, clinical specializations, and career scope.</p>
+                    <a href="#overview" class="cta-btn">Explore DPT Pathways</a>
+                </div>
+                <div class="img-container">
+                    <img src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=cover&w=800&q=80" alt="Physical Therapist assisting a patient">
+                </div>
+            </div>
+        </section>
+
+        <section id="overview">
+            <h2 class="section-title">02. Program Overview</h2>
+            <p class="subtitle">An introduction to the professional doctorate degree model in physical therapy.</p>
+            <div class="grid-2">
+                <div class="content-text">
+                    <p>The <b>Doctor of Physical Therapy (DPT)</b> is an intensive professional doctorate degree designed to produce autonomous musculoskeletal clinicians. It equips graduates with the complex diagnostic tools needed to manage neurological, orthopedic, cardiovascular, and sports-related physical functional impairments.</p>
+                    <br>
+                    <p>As healthcare models shift toward inter-professional, first-contact access, DPT clinicians play a vital role in patient care. They evaluate biological movement mechanics to enhance recovery outcomes without relying solely on pharmaceutical or surgical interventions.</p>
+                </div>
+                <div class="img-container">
+                    <img src="https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=cover&w=800&q=80" alt="Medical learning environment">
+                </div>
+            </div>
+        </section>
+
+        <section id="eligibility">
+            <h2 class="section-title">03. Eligibility Criteria</h2>
+            <p class="subtitle">The academic thresholds and foundational prerequisites required for program acceptance.</p>
+            <div class="grid-3">
+                <div class="card">
+                    <h3>Academic Metrics</h3>
+                    <p>Requires an undergraduate degree (or pre-medical equivalent like F.Sc Pre-Medical) with a minimum score threshold of 60% or higher, depending on regional academic rules.</p>
+                </div>
+                <div class="card">
+                    <h3>Prerequisite Core</h3>
+                    <p>Mandatory completion of baseline scientific coursework including Human Anatomy, Physiology, Chemistry, Physics, and foundational Behavioral Psychology modules.</p>
+                </div>
+                <div class="card">
+                    <h3>Clinical Observation</h3>
+                    <p>Many elite institutions favor candidates who can demonstrate verified observation hours completed under a certified practicing physical therapist.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="admission">
+            <h2 class="section-title">04. Application Milestones</h2>
+            <p class="subtitle">A sequential roadmap outlining the institutional admission workflow.</p>
+            <div class="timeline">
+                <div class="timeline-container left">
+                    <div class="card">
+                        <h3>Step 1: Document Profiling</h3>
+                        <p>Submission of verified academic transcripts, personal statements of clinical intent, and letters of professional recommendation.</p>
+                    </div>
+                </div>
+                <div class="timeline-container right">
+                    <div class="card">
+                        <h3>Step 2: Entry Evaluations</h3>
+                        <p>Undergoing institutional or national medical entry tests designed to measure critical analytical skills and scientific aptitude.</p>
+                    </div>
+                </div>
+                <div class="timeline-container left">
+                    <div class="card">
+                        <h3>Step 3: Panel Interview</h3>
+                        <p>A rigorous panel interview assessing interpersonal communication skills, clinical ethics, and commitment to the healthcare profession.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="curriculum">
+            <h2 class="section-title">05. Academic Curriculum</h2>
+            <p class="subtitle">A breakdown of the educational modules covered during this professional doctorate degree.</p>
+            <div class="grid-2">
+                <div class="img-container">
+                    <img src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=cover&w=800&q=80" alt="Students in an academic environment">
+                </div>
+                <div class="content-text">
+                    <p>The academic curriculum covers a deep mix of basic medical sciences and advanced physical therapy techniques. Students spend their first years building a foundation in biomechanics, kinesiology, and pathology.</p>
+                    <br>
+                    <p>The upper-tier semesters shift toward advanced clinical practice. Coursework focuses on manual therapeutic techniques, therapeutic exercise prescription, neuro-rehabilitation protocols, and evidence-based clinical research methodologies.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="clinical">
+            <h2 class="section-title">06. Clinical Rotations</h2>
+            <p class="subtitle">Bridging classroom theory with hands-on hospital training sequences.</p>
+            <div class="grid-3">
+                <div class="card">
+                    <h3>Acute Care Exposure</h3>
+                    <p>Immersive experience within intensive care units (ICU) and cardiopulmonary wards, focusing on early mobility protocols and chest physical therapy.</p>
+                </div>
+                <div class="card">
+                    <h3>Outpatient Orthopedics</h3>
+                    <p>Managing joint adjustments, post-surgical recovery regimes, spinal rehabilitation, and custom therapeutic exercise prescriptions.</p>
+                </div>
+                <div class="card">
+                    <h3>Neurological Wards</h3>
+                    <p>Hands-on neurological rehabilitation for patients recovering from stroke, spinal cord injuries, Parkinson's disease, and traumatic brain events.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="specializations">
+            <h2 class="section-title">07. Specialization Tracks</h2>
+            <p class="subtitle">Advanced post-graduate clinical pathways tailored to specific patient populations.</p>
+            <div class="grid-2">
+                <div class="content-text">
+                    <p>The physical therapy profession offers diverse specialization pathways, allowing clinicians to tailor their practice to specific healthcare domains and patient demographics.</p>
+                    <br>
+                    <p><b>Key Fields of Specialization:</b><br>
+                    * <b>Sports Physical Therapy:</b> Managing athletic injuries and performance optimization.<br>
+                    * <b>Pediatric Physical Therapy:</b> Treating developmental and congenital disorders in children.<br>
+                    * <b>Geriatric Physical Therapy:</b> Addressing age-related balance and mobility challenges.<br>
+                    * <b>Cardiopulmonary Therapy:</b> Optimizing endurance and functional recovery.</p>
+                </div>
+                <div class="img-container">
+                    <img src="https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=cover&w=800&q=80" alt="Therapy tracking exercises">
+                </div>
+            </div>
+        </section>
+
+        <section id="scope">
+            <h2 class="section-title">08. Professional Arenas</h2>
+            <p class="subtitle">Exploring the diverse professional environments where DPT graduates practice.</p>
+            <div class="grid-3">
+                <div class="card">
+                    <h3>Hospitals & Trauma Centers</h3>
+                    <p>Working alongside multi-disciplinary medical teams to lead inpatient rehabilitation and acute post-operative recovery lines.</p>
+                </div>
+                <div class="card">
+                    <h3>Private Clinical Practice</h3>
+                    <p>Establishing independent outpatient clinics to offer direct-access physical therapy, wellness consulting, and specialized care.</p>
+                </div>
+                <div class="card">
+                    <h3>Sports & Fitness Matrix</h3>
+                    <p>Embedded within professional sports teams, gym networks, and elite training facilities to manage injury prevention and athletic recovery.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="market">
+            <h2 class="section-title">09. Market Demand & Scope</h2>
+            <p class="subtitle">Analyzing global employment trends and the rising value of rehabilitation experts.</p>
+            <div class="grid-2">
+                <div class="img-container">
+                    <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=cover&w=800&q=80" alt="Data presentation representing growth metrics">
+                </div>
+                <div class="content-text">
+                    <p>Global healthcare statistics show a steady, strong demand for licensed physical therapists. This growth is driven by aging global populations, an increased emphasis on non-invasive pain management, and a rising awareness of sports fitness.</p>
+                    <br>
+                    <p>DPT degrees provide exceptional international portability. Graduates can access diverse professional opportunities across public health administration, clinical research fields, and university faculty positions worldwide.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="contact">
+            <h2 class="section-title">10. Admission Inquiries</h2>
+            <p class="subtitle">Connect with our academic advisory team to clear up your application requirements or entry questions.</p>
+            <div class="grid-2">
+                <form class="contact-form" onsubmit="event.preventDefault(); alert('Your academic inquiry has been registered securely.');">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" placeholder="Your Name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Current Academic Level</label>
+                        <select required>
+                            <option value="">Select current education background</option>
+                            <option value="fsc">F.Sc Pre-Medical / A-Levels</option>
+                            <option value="bsc">B.Sc Bachelor Degrees</option>
+                            <option value="other">Other Background</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Inquiry Message</label>
+                        <textarea rows="4" placeholder="Ask your specific questions about eligibility, fee structures, or timelines..." required></textarea>
+                    </div>
+                    <button type="submit" class="cta-btn" style="border:none; cursor:pointer; width:fit-content;">Submit Inquiry</button>
+                </form>
+                <div class="content-text" style="padding-left: 2rem;">
+                    <h3>Admissions Office</h3>
+                    <p>Our centralized health sciences advisory board helps guide prospective candidates through registration parameters from start to finish.</p>
+                    <br>
+                    <p><b>Admissions Email:</b> dpt.admissions@healthsciences.edu<br><b>Hotline:</b> +1 (555) 019-2831</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <nav>
+        <div class="logo-area">
+            <h2>DPT Portal <span>Admissions & Scope</span></h2>
+        </div>
+        
+        <ul class="nav-links">
+            <li><a href="#home" class="active">01. Home Portal</a></li>
+            <li><a href="#overview">02. Program Overview</a></li>
+            <li><a href="#eligibility">03. Eligibility Base</a></li>
+            <li><a href="#admission">04. Application Steps</a></li>
+            <li><a href="#curriculum">05. Core Curriculum</a></li>
+            <li><a href="#clinical">06. Clinical Rotation</a></li>
+            <li><a href="#specializations">07. Specializations</a></li>
+            <li><a href="#scope">08. Career Arenas</a></li>
+            <li><a href="#market">09. Market Demand</a></li>
+            <li><a href="#contact">10. Portal Inquiries</a></li>
+        </ul>
+
+        <div class="nav-footer">
+            <p>© 2026 Academic UI Design Assignment Task</p>
+        </div>
+    </nav>
+
+    <script>
+        const sections = document.querySelectorAll('section');
+        const navLinks = document.querySelectorAll('.nav-links a');
+
+        const observerOptions = {
+            root: null,
+            threshold: 0.15, 
+            rootMargin: "-10% 0px -40% 0px"
+        };
+
+        const sectionObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    
+                    navLinks.forEach(link => {
+                        if (link.getAttribute('href') === `#${entry.target.id}`) {
+                            link.classList.add('active');
+                        } else {
+                            link.classList.remove('active');
+                        }
+                    });
+                }
+            });
+        }, observerOptions);
+
+        sections.forEach(section => {
+            sectionObserver.observe(section);
+        });
+
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const targetId = link.getAttribute('href');
+                const targetSection = document.querySelector(targetId);
+                
+                window.scrollTo({
+                    top: targetSection.offsetTop,
+                    behavior: 'smooth'
+                });
+            });
+        });
+    </script>
+</body>
+</html>
